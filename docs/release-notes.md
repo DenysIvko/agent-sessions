@@ -1,7 +1,9 @@
-Agent Sessions 0.3.1 fixes a macOS startup crash that could make the menu bar icon disappear.
+Agent Sessions 0.4.0 adds **Open at Login** on macOS.
 
-- The New tab is selected before startup notification callbacks can read the tray state. Previously, a callback arriving before the first dashboard snapshot could read an unselected tab and terminate the app.
-- A native regression test reads the tray status before its panel loads, matching the failing startup order.
+- On the first launch of this version from Applications, Agent Sessions enables automatic startup at sign-in by default. This applies to new and existing installations.
+- To turn it off, open **Settings** in the tray panel or right-click the menu bar icon and uncheck **Open at Login**. Your choice persists across launches, including changes made in System Settings.
+- If macOS requires approval, select the menu item to open Login Items in System Settings.
+- The tray's Notifications button is now called Settings. Notification controls are still there. Windows startup behavior is unchanged.
 
 Existing favorites, archives, review state and analytics preferences are preserved.
 
