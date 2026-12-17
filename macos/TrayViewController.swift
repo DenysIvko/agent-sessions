@@ -159,7 +159,7 @@ final class TrayViewController: NSViewController, NSTableViewDataSource, NSTable
     var onHelp: (() -> Void)?
     var onSelectView: ((String) -> Void)?
     var onSearch: ((String) -> Void)?
-    var onNotifications: ((NSButton) -> Void)?
+    var onSettings: ((NSButton) -> Void)?
     private let summary = NSTextField(labelWithString: "Connecting...")
     private let tabs: NSSegmentedControl = {
         let control = NSSegmentedControl(labels: ["New", "All", "Favorites"], trackingMode: .selectOne, target: nil, action: nil)
@@ -173,7 +173,7 @@ final class TrayViewController: NSViewController, NSTableViewDataSource, NSTable
     private let scroll = NSScrollView()
     private let empty = NSTextField(labelWithString: "No sessions with activity today")
     private let footer = NSTextField(labelWithString: "Updates automatically")
-    private let notificationsButton = NSButton(title: "Notifications", target: nil, action: nil)
+    private let settingsButton = NSButton(title: "Settings", target: nil, action: nil)
     private var snapshot: DashboardSnapshot?
     private var newSessions: [AgentSession] = []
     private var rows: [AgentSession] = []
@@ -250,16 +250,16 @@ final class TrayViewController: NSViewController, NSTableViewDataSource, NSTable
         root.addSubview(empty)
         footer.font = .systemFont(ofSize: 10)
         footer.textColor = .secondaryLabelColor
-        notificationsButton.target = self
-        notificationsButton.action = #selector(notificationOptions)
-        notificationsButton.bezelStyle = .recessed
-        notificationsButton.font = .systemFont(ofSize: 10)
-        notificationsButton.image = NSImage(systemSymbolName: "bell", accessibilityDescription: nil)
+        settingsButton.target = self
+        settingsButton.action = #selector(showSettings)
+        settingsButton.bezelStyle = .recessed
+        settingsButton.font = .systemFont(ofSize: 10)
+        settingsButton.image = NSImage(systemSymbolName: "gearshape", accessibilityDescription: nil)
         let help = NSButton(title: "Help", target: self, action: #selector(openHelp))
         help.bezelStyle = .recessed
         help.font = .systemFont(ofSize: 10)
         help.toolTip = "Open the quick tour of the tray and dashboard"
-        let bottom = NSStackView(views: [footer, NSView(), help, notificationsButton])
+        let bottom = NSStackView(views: [footer, NSView(), help, settingsButton])
         bottom.translatesAutoresizingMaskIntoConstraints = false
         root.addSubview(bottom)
         let divider = NSBox()
@@ -294,7 +294,7 @@ final class TrayViewController: NSViewController, NSTableViewDataSource, NSTable
             ? "\(newSessions.count) new · \(running) running · \(snapshot.sessions.count) today"
             : "Some sources are unavailable - showing last update"
         summary.textColor = snapshot.error == nil ? .secondaryLabelColor : .systemOrange
-        notificationsButton.toolTip = "Notifications: \(notificationState)"
+        settingsButton.toolTip = "Settings - Notifications: \(notificationState)"
         render()
     }
 
@@ -356,7 +356,7 @@ final class TrayViewController: NSViewController, NSTableViewDataSource, NSTable
     }
     @objc private func openWeb() { onOpenWeb?() }
     @objc private func openHelp() { onHelp?() }
-    @objc private func notificationOptions() { onNotifications?(notificationsButton) }
+    @objc private func showSettings() { onSettings?(settingsButton) }
     func menuNeedsUpdate(_ menu: NSMenu) {
         menu.removeAllItems()
         contextSession = nil
