@@ -1,5 +1,6 @@
 import AppKit
 import Foundation
+import ServiceManagement
 import UserNotifications
 
 private let dashboardURL = URL(string: "http://127.0.0.1:4318")!
@@ -61,7 +62,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         dashboard.onHelp = { [weak self] in self?.openTutorial() }
         dashboard.onSelectView = { [weak self] view in self?.track("view_selected", ["view": view]) }
         dashboard.onSearch = { [weak self] selection in self?.track("filter_used", ["filter": "search", "selection": selection]) }
-        dashboard.onNotifications = { [weak self] button in
+        dashboard.onSettings = { [weak self] button in
             DispatchQueue.main.async { self?.showMenu(anchor: button) }
         }
         dashboard.onOpenSession = { [weak self] session in self?.openSession(session) }
@@ -80,6 +81,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         notifications.requestAuthorization(options: [.alert, .sound]) { [weak self] _, _ in
             self?.updateNotificationState()
         }
+        configureLoginOnFirstLaunch()
         poll()
         DispatchQueue.main.asyncAfter(deadline: .now() + 15) { [weak self] in self?.checkForUpdates() }
         timer = Timer(timeInterval: 3, repeats: true) { [weak self] _ in self?.poll() }
@@ -126,6 +128,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         addItem("Quick Tour", action: #selector(openTutorial), to: menu)
         addItem("Usage Analytics...", action: #selector(openPrivacy), to: menu)
         menu.addItem(.separator())
+        let login = addItem("Open at Login", action: #selector(toggleLogin), to: menu)
+        let loginStatus = SMAppService.mainApp.status
+        login.state = loginStatus == .enabled ? .on : .off
+        if loginStatus == .requiresApproval {
+            login.title = "Open at Login (Requires Approval)..."
+        }
         let enabled = addItem("Completion Notifications", action: #selector(toggleNotifications), to: menu)
         enabled.state = notificationsEnabled ? .on : .off
         let permission = NSMenuItem(title: "Notifications: \(notificationState)", action: nil, keyEquivalent: "")
@@ -310,6 +318,42 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
             }
         }.resume()
     }
+    private func configureLoginOnFirstLaunch() {
+        let defaults = UserDefaults.standard
+        let folder = Bundle.main.bundleURL.deletingLastPathComponent().standardizedFileURL
+        let applications = FileManager.default.urls(for: .applicationDirectory, in: [.localDomainMask, .userDomainMask])
+        guard applications.contains(folder), !defaults.bool(forKey: "loginDefaultApplied") else { return }
+        // Apply the default once so disabling it in System Settings also sticks.
+        defaults.set(true, forKey: "loginDefaultApplied")
+        // A new install can have no service record until its first registration.
+        let status = SMAppService.mainApp.status
+        if status == .notRegistered || status == .notFound {
+            setLoginEnabled(true)
+        }
+    }
+
+    @objc private func toggleLogin() {
+        if SMAppService.mainApp.status == .requiresApproval {
+            SMAppService.openSystemSettingsLoginItems()
+            return
+        }
+        setLoginEnabled(SMAppService.mainApp.status != .enabled)
+    }
+
+    private func setLoginEnabled(_ enabled: Bool) {
+        do {
+            if enabled {
+                try SMAppService.mainApp.register()
+            } else {
+                try SMAppService.mainApp.unregister()
+            }
+        } catch {
+            let alert = NSAlert(error: error)
+            alert.messageText = "Could not change Open at Login"
+            alert.runModal()
+        }
+    }
+
     @objc private func toggleNotifications() {
         notificationsEnabled.toggle()
         track("notifications_toggled", ["enabled": notificationsEnabled])

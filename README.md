@@ -59,7 +59,10 @@ with their own certificate or wait for signed releases.
 
 Launch the app, allow notifications if wanted, and click its menu bar or tray icon.
 **Open Web Dashboard** opens the larger interface at `http://127.0.0.1:4318`.
-The app does not add itself to startup automatically.
+On macOS, the first launch from Applications turns on **Open at Login**.
+Choose **Settings > Open at Login** in the panel or right-click the menu bar
+icon to change it. If macOS requires approval, select the item to open System
+Settings. Windows startup is unchanged and remains manual.
 
 ## Learn the interface
 
