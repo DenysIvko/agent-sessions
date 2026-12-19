@@ -1,0 +1,13 @@
+# Agent Sessions
+
+> A local desktop tray and dashboard by Denys Ivko for following Codex, Claude Code and Antigravity sessions on macOS and Windows.
+
+## Product
+- [Overview and requirements](https://ai.kivdra.com/index.md): Supported sources, privacy, limitations and installation.
+- [Official site](https://ai.kivdra.com/): Screenshots, installation steps and FAQs.
+- [Latest stable release](https://github.com/DenysIvko/agent-sessions/releases/latest): Current version, installers and checksums.
+
+## Support
+- [Source and documentation](https://github.com/DenysIvko/agent-sessions): Build instructions and license.
+- [Report an issue](https://github.com/DenysIvko/agent-sessions/issues)
+- [About the developer](https://kivdra.com/about/)
